@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Калькулятор 3D-печати</title><link rel="icon" href="data:image/png;base64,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">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#2563eb">
+<style>:root{color-scheme:light dark;--card:#fbfcfd;--ink:#1a2226;--dim:#57646b;--field:#fff;--bad:#b3261e;--vatink:#f1f3f5;--vatdim:#a9b4bb;
+--bg:color-mix(in srgb,var(--accbg) 6%,#eceeef);--line:color-mix(in srgb,var(--accbg) 10%,#d2d7d9);--vat:color-mix(in srgb,var(--accbg) 10%,#191f22);--vatline:color-mix(in srgb,var(--accbg) 14%,#384349)}
+/* acc: ссылки и рамки, accbg: кнопки, resin: цифры на тёмной панели */
+:root{--acc:#1d4ed8;--accbg:#2563eb;--onacc:#fff;--resin:#84b4ff}
+@media(prefers-color-scheme:dark){:root{--card:color-mix(in srgb,var(--accbg) 6%,#1b2023);--ink:#e8ebed;--dim:#9da9af;--field:color-mix(in srgb,var(--accbg) 4%,#111517);--bad:#ff8a80;--acc:var(--resin);
+--bg:color-mix(in srgb,var(--accbg) 5%,#111618);--line:color-mix(in srgb,var(--accbg) 10%,#343f44);--vat:color-mix(in srgb,var(--accbg) 7%,#0a0d0f);--vatline:color-mix(in srgb,var(--accbg) 12%,#2a3438)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+h1,h2,.total,nav button,.seg button,.btn,#mini b{font-family:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:14px 24px 0;max-width:1240px;margin:auto}
+h1{font-size:19px;margin:0;display:flex;align-items:center;gap:10px;font-weight:600}
+h1 svg{width:26px;height:26px}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;cursor:pointer;color:var(--dim)}
+nav button:hover{color:var(--ink)}
+nav button[aria-current]{color:var(--ink);border-color:var(--acc)}
+main{max-width:1240px;margin:auto;padding:18px 24px 48px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
+section{background:var(--card);border-radius:10px;padding:18px 20px 20px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:14px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0}
+h2+.grid{margin-top:0}.gap{display:block}
+.field{min-width:0;display:flex;flex-direction:column}
+.field label{display:block;margin-bottom:5px;color:var(--dim);font-size:13.5px}
+.inp{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:7px;min-width:0}
+.inp:focus-within{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--accbg) 35%,transparent)}
+.inp input,.inp select{flex:1;min-width:0;width:100%;border:0;background:none;padding:8px 10px;outline:0;border-radius:7px;font-variant-numeric:tabular-nums}
+.inp select{cursor:pointer}.inp select option{background:var(--field);color:var(--ink)}
+.inp input+select{flex:none;width:auto;padding-left:0;color:var(--dim)}
+.inp span{padding-right:10px;color:var(--dim);white-space:nowrap;font-size:13.5px}
+.inp:has(.bad){border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 30%,transparent)}
+.hm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hm .inp input{padding-right:4px}
+.hint{color:var(--dim);font-size:13px;margin:5px 0 0}.hint.warn{color:var(--bad)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:3px;gap:3px;background:var(--bg);max-width:100%}
+.seg button{border:0;background:none;padding:6px 16px;border-radius:6px;cursor:pointer;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0003}
+@media(prefers-color-scheme:dark){.seg button[aria-pressed=true]{background:var(--line)}}
+.drop{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;margin-top:14px;padding:22px 14px;border:2px dashed var(--line);border-radius:10px;cursor:pointer}
+.drop span{color:var(--dim);font-size:13px}
+.drop:hover,.drop:focus-within,.drag .drop{border-color:var(--acc);background:color-mix(in srgb,var(--accbg) 9%,transparent)}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.rows{margin-top:14px}.row,.card{border:1px solid var(--line);border-radius:9px;padding:14px;margin-bottom:10px}
+.hint+.card{margin-top:14px}
+.rowhead{display:flex;justify-content:space-between;gap:12px}.rowhead b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.foot{display:flex;justify-content:space-between;gap:16px;margin-top:12px;color:var(--dim);font-size:13.5px}
+.link{background:none;border:0;padding:0;color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.btn{display:inline-block;border:1px solid transparent;border-radius:8px;padding:10px 16px;background:var(--accbg);color:var(--onacc);cursor:pointer;text-align:center}
+.btn:hover{filter:brightness(1.06)}.btn.ghost{background:none;border-color:var(--line);color:inherit}.btn.ghost:hover{border-color:var(--acc)}.btn.small{padding:6px 12px}
+button:focus-visible,.btn:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.acts{display:grid;gap:8px;margin-top:18px}.acts.wide{display:flex;flex-wrap:wrap}
+.note{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 20px;border:1px solid var(--acc);background:color-mix(in srgb,var(--accbg) 12%,var(--card));border-radius:10px;padding:12px 18px;margin-bottom:14px}
+.note p{margin:0;max-width:62ch}.note div{display:flex;align-items:center;gap:14px}
+aside{position:sticky;top:14px;background:var(--vat);color:var(--vatink);border-radius:12px;padding:20px;font-variant-numeric:tabular-nums}
+aside p{margin:0}.cap,.per{color:var(--vatdim)}
+.total{font-size:46px;line-height:1.1;color:var(--resin);overflow-wrap:anywhere}
+.per{margin-top:3px!important}
+.alert{margin-top:12px!important;padding:9px 12px;border-radius:7px;background:#5b1f1a;color:#ffe3df;font-size:14px}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px}dd{margin:0;white-space:nowrap}
+.cost{margin-top:18px}
+.cost div{position:relative;padding:7px 0 11px}
+.cost div::before,.cost div::after{content:"";position:absolute;left:0;bottom:4px;height:3px;border-radius:2px;background:var(--vatline);width:100%}
+.cost div::after{background:var(--resin);width:var(--w)}
+.cost small{display:block;color:var(--vatdim);font-size:12.5px}
+.sum{margin-top:10px}.sum div{padding:4px 0}.sum dt{color:var(--vatdim)}.sum .profit{font-size:17px;font-weight:600}.sum .profit dt{color:inherit}
+aside{--acc:var(--resin)}
+aside .btn.ghost{border-color:var(--vatline)}
+#mini{display:none}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 22px;align-items:center}.line small{display:block;color:var(--dim)}.line b{font-weight:600;overflow-wrap:anywhere}
+.sumcol{text-align:right;font-variant-numeric:tabular-nums}.lineacts{display:flex;gap:14px;align-items:center}
+.noscript{max-width:560px;margin:18px auto}.noscript p{margin:0 0 10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(560px,92vw);background:var(--vat);color:var(--vatink);border:1px solid var(--vatline);padding:11px 18px;border-radius:9px;opacity:0;pointer-events:none;transition:.18s;white-space:pre-line;z-index:5}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}aside{position:static}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-bottom:84px}
+#mini{display:flex;justify-content:space-between;align-items:baseline;position:fixed;inset:auto 0 0;background:var(--vat);color:var(--vatink);padding:12px 24px;z-index:4}#mini b{font-size:22px;color:var(--resin)}#toast{bottom:70px}}
+@media(max-width:560px){header,main{padding-left:14px;padding-right:14px}section{padding:16px 14px}.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.gap{display:none}.line{grid-template-columns:minmax(0,1fr) auto}.lineacts{grid-column:1/-1}nav button{padding:8px 9px}}
+@media(max-width:400px){.grid,.grid.three,.grid.four{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><h1><svg viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#1c2428"/><g fill="var(--resin)"><path d="M128 41 146 77a38 38 0 1 1-36 0z"/><path opacity=".75" d="M77 169h102v15H77zM63 193h130v16H63zM49 217h158v16H49z"/></g></svg>Калькулятор 3D-печати</h1><nav></nav></header>
+<noscript><style>nav{display:none}main{padding:0!important}</style>
+<section class="noscript"><h2>Открой калькулятор по ссылке</h2>
+<p>Сейчас он открыт в просмотрщике, который только показывает страницы. Калькулятору нужен настоящий браузер.</p>
+<p>Проще всего с телефона: <a href="https://n3tsky-a11.github.io/printcalc/" style="color:var(--acc)">n3tsky-a11.github.io/printcalc</a>. Если ссылка не нажимается, набери её в Chrome или Safari.</p>
+<p><b>Файлом на Android:</b> сохрани файл в «Загрузки», найди его в приложении «Файлы», нажми на три точки, потом «Открыть с помощью» и Chrome.</p>
+<p><b>На iPhone</b> файлом не откроется, только по ссылке.</p></section></noscript>
+<main></main><div id="toast" role="status"></div>
+<script type="module">// Расчёт цены. Чистые функции без интерфейса — проверяются в test/core.test.mjs.
+// Материал, машина и человек считаются отдельно.
+
+const n0 = (v) => (Number.isFinite(v) ? v : 0);
+
+/** Цена 1 мл смолы или 1 г филамента */
+function unitPrice(m) {
+  if (!m) return 0;
+  const price = n0(m.price);
+  const pack = n0(m.pack);
+  if (price <= 0 || pack <= 0) return 0;
+  if (m.tech === "fdm") return price / (pack * 1000); // пачка в кг → граммы
+  if (m.packUnit === "l") return price / (pack * 1000); // литры → мл
+  const density = n0(m.density) > 0 ? m.density : 1.1; // г/мл
+  return price / ((pack * 1000) / density); // кг → мл
+}
+
+/** Стоимость часа принтера без человека: износ + расходники + электричество */
+function printerRate(p, tariff) {
+  if (!p) return { amort: 0, wear: 0, energy: 0, total: 0 };
+  const per = (price, hours) => (n0(hours) > 0 ? n0(price) / hours : 0);
+  const amort = per(p.price, p.lifeHours);
+  const wear = per(p.wear1Price, p.wear1Hours) + per(p.wear2Price, p.wear2Hours);
+  const energy = (n0(p.watts) / 1000) * n0(tariff);
+  return { amort, wear, energy, total: amort + wear + energy };
+}
+
+/** Сколько всего материала, часов и запусков в заказе */
+function jobTotals(job, tech) {
+  const qty = Math.max(1, Math.round(n0(job.qty) || 1));
+  if (job.mode === "files") {
+    let amount = 0, hours = 0, launches = 0;
+    for (const r of job.rows) {
+      const runs = Math.max(0, Math.round(n0(r.runs)));
+      amount += n0(r.amount) * runs;
+      hours += n0(r.hours) * runs;
+      launches += runs;
+    }
+    return { qty, amount, hours, launches };
+  }
+  const perPlate = Math.max(1, Math.round(n0(job.perPlate) || 1));
+  const launches = Math.ceil(qty / perPlate);
+  const amount = n0(job.partAmount) * (1 + n0(job.supportPct) / 100) * qty;
+  // Смола: стол светится целиком, время не зависит от числа деталей.
+  // Филамент: каждая деталь печатается сама по себе.
+  const hours = n0(job.hours) * (tech === "fdm" ? qty : launches);
+  return { qty, amount, hours, launches };
+}
+
+const roundUp = (v, step) => {
+  if (!(step > 0)) return Math.round(v * 100) / 100;
+  return Math.ceil(v / step - 1e-9) * step;
+};
+
+function calculate({ job, material, printer, settings: s }) {
+  const tech = job.tech;
+  const t = jobTotals(job, tech);
+  const fail = 1 + n0(job.failPct) / 100;
+  const loss = tech === "resin" ? 1 + n0(s.resinLossPct) / 100 : 1;
+
+  const usedAmount = t.amount * loss * fail;
+  const machineHours = t.hours * fail;
+  const rate = printerRate(printer, s.tariff);
+  const laborHours = (n0(job.prepMin) + t.launches * n0(job.plateMin) + t.qty * n0(job.postMin)) / 60;
+
+  const parts = {
+    material: usedAmount * unitPrice(material),
+    machine: machineHours * rate.total,
+    labor: laborHours * n0(s.laborRate),
+    wash: tech === "resin" ? t.launches * n0(s.washPerPlate) : 0,
+    packaging: n0(job.packaging),
+  };
+  const direct = parts.material + parts.machine + parts.labor + parts.wash + parts.packaging;
+  parts.overhead = (direct * n0(s.overheadPct)) / 100;
+  const cost = direct + parts.overhead;
+
+  const urgency = n0(job.urgency) > 0 ? job.urgency : 1;
+  const discount = Math.min(100, n0(job.discountPct)) / 100;
+  const tax = Math.min(99, n0(s.taxPct)) / 100;
+  const delivery = n0(job.delivery);
+
+  const work = cost * urgency * (1 + n0(job.markupPct) / 100) * (1 - discount);
+  // Налог берут со всей суммы, поэтому закладываем его делением, а не прибавкой процента.
+  const wanted = (work + delivery) / (1 - tax);
+  const floor = n0(s.minOrder) > 0 ? n0(s.minOrder) + delivery : 0;
+  const minApplied = cost > 0 && floor > wanted;
+  const total = cost > 0 || delivery > 0 ? roundUp(Math.max(wanted, floor), n0(s.rounding)) : 0;
+
+  const taxSum = total * tax;
+  const profit = total - taxSum - delivery - cost;
+  return {
+    ...t, usedAmount, machineHours, laborHours, rate, parts, cost, delivery, taxSum, total, profit, minApplied,
+    unit: total / t.qty,
+    margin: total > 0 ? profit / total : 0,
+    perLaborHour: laborHours > 0 ? (profit + parts.labor) / laborHours : null,
+  };
+}
+
+// Чтение файлов, уже готовых к печати. Берём только цифры слайсера: расход и время.
+// Файл не загружается целиком: читаются нужные куски через slice(), поэтому и 500 МБ открываются сразу.
+// Устройство .goo/.prz и Anycubic сверено с UVtools.
+
+class FileError extends Error {}
+
+const td = new TextDecoder("utf-8");
+
+async function bytes(file, start, size) {
+  if (start < 0 || start + size > file.size) throw new FileError("Файл обрывается: похоже, он скопирован не полностью");
+  return new DataView(await file.slice(start, start + size).arrayBuffer());
+}
+const text = (dv, at = 0, len = dv.byteLength - at) =>
+  td.decode(new Uint8Array(dv.buffer, dv.byteOffset + at, len)).split("\0")[0].trim();
+
+// ─── AES-256-CBC, только расшифровка (настройки в новых .ctb зашифрованы) ───
+const SBOX = new Uint8Array(256), INV = new Uint8Array(256);
+{
+  let p = 1, q = 1;
+  do {
+    p = (p ^ (p << 1) ^ (p & 0x80 ? 0x11b : 0)) & 0xff;
+    q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 0xff;
+    if (q & 0x80) q ^= 0x09;
+    const r = (v, k) => ((v << k) | (v >> (8 - k))) & 0xff;
+    SBOX[p] = q ^ r(q, 1) ^ r(q, 2) ^ r(q, 3) ^ r(q, 4) ^ 0x63;
+  } while (p !== 1);
+  SBOX[0] = 0x63;
+  for (let i = 0; i < 256; i++) INV[SBOX[i]] = i;
+}
+const mul = (a, b) => {
+  let r = 0;
+  for (; b; b >>= 1) { if (b & 1) r ^= a; a = (a << 1) ^ (a & 0x80 ? 0x11b : 0); }
+  return r & 0xff;
+};
+function aesCbcDecrypt(data, key, iv) {
+  const w = [...key];
+  for (let i = 32, rc = 1; i < 240; i += 4) {
+    let t = w.slice(i - 4, i);
+    if (i % 32 === 0) { t = [SBOX[t[1]] ^ rc, SBOX[t[2]], SBOX[t[3]], SBOX[t[0]]]; rc = mul(rc, 2); }
+    else if (i % 32 === 16) t = t.map((b) => SBOX[b]);
+    for (let j = 0; j < 4; j++) w[i + j] = w[i + j - 32] ^ t[j];
+  }
+  const out = new Uint8Array(data.length);
+  let prev = iv;
+  for (let o = 0; o < data.length; o += 16) {
+    const block = data.subarray(o, o + 16);
+    let s = block.map((b, i) => b ^ w[224 + i]);
+    for (let r = 13; r >= 0; r--) {
+      const u = new Uint8Array(16);
+      for (let c = 0; c < 4; c++) for (let k = 0; k < 4; k++) u[((c + k) % 4) * 4 + k] = INV[s[c * 4 + k]];
+      for (let i = 0; i < 16; i++) u[i] ^= w[r * 16 + i];
+      if (r > 0) for (let c = 0; c < 16; c += 4) {
+        const [a, b, d, e] = u.subarray(c, c + 4);
+        u[c] = mul(a, 14) ^ mul(b, 11) ^ mul(d, 13) ^ mul(e, 9);
+        u[c + 1] = mul(a, 9) ^ mul(b, 14) ^ mul(d, 11) ^ mul(e, 13);
+        u[c + 2] = mul(a, 13) ^ mul(b, 9) ^ mul(d, 14) ^ mul(e, 11);
+        u[c + 3] = mul(a, 11) ^ mul(b, 13) ^ mul(d, 9) ^ mul(e, 14);
+      }
+      s = u;
+    }
+    for (let i = 0; i < 16; i++) out[o + i] = s[i] ^ prev[i];
+    prev = block;
+  }
+  return out;
+}
+const unmask = (b64) => Uint8Array.from(atob(b64), (c, i) => c.charCodeAt(0) ^ "UVtools".charCodeAt(i % 7));
+const CTB_KEY = unmask("hQ36XB6yTk+zO02ysyiowt8yC1buK+nbLWyfY40EXoU=");
+const CTB_IV = unmask("Wld+ampndVJecmVjYH5cWQ==");
+
+// ─── Смола ───
+/** Общая проверка на здравый смысл: лучше честно отказаться, чем посчитать цену по мусору */
+function resin({ amount, seconds, layerHeight, layers, machine }) {
+  const sane = layerHeight > 0.004 && layerHeight < 0.6 && layers > 0 && layers < 200000
+    && amount >= 0 && amount < 30000 && seconds >= 0 && seconds < 60 * 86400;
+  if (!sane) throw new FileError("Цифры в файле не похожи на правду. Впиши объём и время вручную");
+  const warnings = [];
+  if (!(amount > 0)) warnings.push("в файле нет объёма смолы, впиши сам");
+  if (!(seconds > 0)) warnings.push("в файле нет времени печати, впиши сам");
+  return { tech: "resin", plates: [{ amount, hours: seconds / 3600 }], machine: machine || "", layers, layerHeight, warnings };
+}
+
+async function ctbPlain(file) {
+  const h = await bytes(file, 0, 112);
+  const u = (o) => h.getUint32(o, true);
+  const version = u(4), params = u(84), slicer = u(104);
+  let amount = 0, machine = "";
+  if (version >= 2 && params) amount = (await bytes(file, params + 20, 4)).getFloat32(0, true);
+  if (version >= 2 && slicer) {
+    const at = await bytes(file, slicer + 28, 8);
+    const pos = at.getUint32(0, true), len = at.getUint32(4, true);
+    if (pos && len > 0 && len < 256) machine = text(await bytes(file, pos, len));
+  }
+  return resin({ amount, machine, seconds: u(76), layers: u(68), layerHeight: h.getFloat32(32, true) });
+}
+
+async function ctbEncrypted(file) {
+  const h = await bytes(file, 0, 48);
+  if (h.getUint32(4, true) !== 288) throw new FileError("Незнакомая версия .ctb. Впиши объём и время вручную");
+  const raw = await bytes(file, h.getUint32(8, true), 288);
+  const s = new DataView(aesCbcDecrypt(new Uint8Array(raw.buffer), CTB_KEY, CTB_IV).buffer);
+  const pos = s.getUint32(160, true), len = s.getUint32(164, true);
+  const machine = pos && len > 0 && len < 256 ? text(await bytes(file, pos, len)) : "";
+  return resin({
+    machine, layerHeight: s.getFloat32(36, true), layers: s.getUint32(64, true),
+    seconds: s.getUint32(76, true), amount: s.getFloat32(104, true),
+  });
+}
+
+async function goo(file) {
+  const h = await bytes(file, 0, 195477);
+  return resin({
+    machine: text(h, 92, 32), layers: h.getUint32(195310), layerHeight: h.getFloat32(195332),
+    seconds: h.getUint32(195446), amount: h.getFloat32(195450),
+  });
+}
+
+async function anycubic(file) {
+  const at = (await bytes(file, 0, 24)).getUint32(20, true);
+  const h = await bytes(file, at, 96);
+  if (text(h, 0, 12) !== "HEADER") throw new FileError("Незнакомая версия файла Anycubic. Впиши объём и время вручную");
+  const layersAt = (await bytes(file, 0, 40)).getUint32(32, true);
+  const layers = (await bytes(file, layersAt, 20)).getUint32(16, true);
+  return resin({ layers, layerHeight: h.getFloat32(20, true), amount: h.getFloat32(52, true), seconds: h.getUint32(84, true), machine: "Anycubic" });
+}
+
+// ─── ZIP: читаем оглавление в конце файла и достаём только нужные записи ───
+async function zipEntries(file) {
+  const tail = Math.min(file.size, 65557);
+  const dv = await bytes(file, file.size - tail, tail);
+  let e = tail - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new FileError("Архив повреждён или скопирован не полностью");
+  const size = dv.getUint32(e + 12, true), start = dv.getUint32(e + 16, true);
+  if (start === 0xffffffff) throw new FileError("Слишком большой архив. Впиши объём и время вручную");
+  const cd = await bytes(file, start, size);
+  const map = new Map();
+  for (let p = 0; p + 46 <= size && cd.getUint32(p, true) === 0x02014b50; ) {
+    const nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true);
+    map.set(td.decode(new Uint8Array(cd.buffer, p + 46, nl)), {
+      method: cd.getUint16(p + 10, true), packed: cd.getUint32(p + 20, true), at: cd.getUint32(p + 42, true),
+    });
+    p += 46 + nl + xl + cl;
+  }
+  return map;
+}
+async function zipText(file, entry) {
+  const h = await bytes(file, entry.at, 30);
+  const start = entry.at + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+  const blob = file.slice(start, start + entry.packed);
+  if (entry.method === 0) return blob.text();
+  if (entry.method !== 8) throw new FileError("Архив сжат незнакомым способом");
+  return new Response(blob.stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+}
+
+async function anycubicZip(file, entries) {
+  const info = JSON.parse(await zipText(file, entries.get("print_info.json")));
+  const ctl = entries.has("layers_controller.conf") ? JSON.parse(await zipText(file, entries.get("layers_controller.conf"))) : {};
+  const paras = ctl.paras || [];
+  const mid = paras[Math.floor(paras.length / 2)];
+  return resin({
+    amount: Number(info.volume) || 0, seconds: Number(info.print_time) || 0, machine: "Anycubic",
+    layers: Number(ctl.count) || paras.length, layerHeight: Number(mid?.layer_thickness) || 0,
+  });
+}
+
+// ─── Филамент ───
+function parseDuration(s) {
+  const c = /^(\d+):(\d{1,2}):(\d{1,2})$/.exec(s.trim());
+  if (c) return +c[1] + c[2] / 60 + c[3] / 3600;
+  let h = 0, found = false;
+  for (const m of s.matchAll(/(\d+(?:\.\d+)?)\s*([dhms])/gi)) {
+    found = true;
+    h += m[1] * { d: 24, h: 1, m: 1 / 60, s: 1 / 3600 }[m[2].toLowerCase()];
+  }
+  return found ? h : null;
+}
+const fdm = (plates, machine = "") => {
+  const warnings = [];
+  if (plates.some((p) => !(p.amount > 0))) warnings.push("в файле нет веса филамента, впиши сам");
+  if (plates.some((p) => !(p.hours > 0))) warnings.push("в файле нет времени печати, впиши сам");
+  return { tech: "fdm", plates: plates.map((p) => ({ amount: p.amount || 0, hours: p.hours || 0 })), machine, warnings };
+};
+function parseGcode(t) {
+  const find = (re) => re.exec(t)?.[1];
+  const w = find(/^;\s*total filament weight \[g\]\s*[:=]\s*(.+)$/im) ?? find(/^;\s*(?:total )?filament used \[g\]\s*[:=]\s*(.+)$/im);
+  const amount = w ? w.split(",").reduce((a, b) => a + (parseFloat(b) || 0), 0) : 0;
+  const d = find(/total estimated time:\s*([^;\r\n]+)/i) ?? find(/^;\s*estimated printing time(?: \(normal mode\))?\s*[:=]\s*(.+)$/im);
+  const cura = find(/^;TIME:(\d+(?:\.\d+)?)/m);
+  return { amount, hours: d ? parseDuration(d) : cura ? cura / 3600 : 0 };
+}
+function parseSliceInfo(xml) {
+  return [...xml.matchAll(/<plate>([\s\S]*?)<\/plate>/g)].map(([, body]) => {
+    const meta = (k) => parseFloat(new RegExp(`<metadata\\s+key="${k}"\\s+value="([^"]*)"`).exec(body)?.[1]);
+    const used = [...body.matchAll(/<filament\b[^>]*\bused_g="([^"]*)"/g)].reduce((s, m) => s + (parseFloat(m[1]) || 0), 0);
+    return { index: meta("index"), amount: meta("weight") || used, hours: meta("prediction") / 3600 || 0 };
+  });
+}
+async function threeMf(file, entries) {
+  const si = entries.get("Metadata/slice_info.config");
+  const plates = si ? parseSliceInfo(await zipText(file, si)) : [];
+  if (plates.length) return fdm(plates);
+  const names = [...entries.keys()].filter((n) => /^Metadata\/plate_\d+\.gcode$/.test(n)).sort((a, b) => a.match(/\d+/)[0] - b.match(/\d+/)[0]);
+  if (!names.length) throw new FileError("Этот .3mf ещё не нарезан. Нарежь модель в слайсере и сохрани нарезанный файл");
+  const out = [];
+  for (const n of names) out.push(parseGcode(await zipText(file, entries.get(n))));
+  return fdm(out);
+}
+
+// ─── Вход: формат определяем по содержимому, а не по расширению ───
+const ACCEPT = ".ctb,.cbddlp,.photon,.prz,.goo,.pm7m,.pm7,.pm4u,.pwsz,.pwmx,.pwmb,.pwmo,.pwms,.pwma,.pmsq,.pmx2,.px6s,.pm3,.pm3m,.pm3r,.pm3n,.pm4n,.pm5,.pm5s,.m5sp,.pws,.dlp,.dl2p,.3mf,.gcode,.gco";
+
+async function readPrintFile(file) {
+  const name = file.name.toLowerCase();
+  if (/\.(stl|obj|step|stp|chitubox|lys|lyt)$/.test(name))
+    throw new FileError("Это модель до нарезки: в ней нет ни поддержек, ни стенок, ни времени. Нарежь её в слайсере и кинь сюда готовый файл");
+  if (file.size < 16) throw new FileError("Файл пустой");
+  try {
+    const h = await bytes(file, 0, 16);
+    const magic = h.getUint32(0, true);
+    if (magic === 0x12fd0107) return await ctbEncrypted(file);
+    if ([0x12fd0019, 0x12fd0086, 0x12fd0106, 0xff220810].includes(magic)) return await ctbPlain(file);
+    if (h.getUint32(4) === 0x07000000 && h.getUint32(8) === 0x444c5000) return await goo(file);
+    if (text(h, 0, 12) === "ANYCUBIC") return await anycubic(file);
+    if (magic === 0x04034b50) {
+      const entries = await zipEntries(file);
+      if (entries.has("print_info.json")) return await anycubicZip(file, entries);
+      return await threeMf(file, entries);
+    }
+    if (/\.(gcode|gco|g)$/.test(name)) {
+      const MB = 1 << 20; // слайсеры пишут итоги в начало и в конец
+      const t = file.size <= 2 * MB ? await file.text() : (await file.slice(0, MB).text()) + "\n" + (await file.slice(-MB).text());
+      return fdm([parseGcode(t)]);
+    }
+  } catch (e) {
+    if (e instanceof FileError) throw e;
+    throw new FileError("Не получилось прочитать файл: похоже, он повреждён");
+  }
+  throw new FileError("Незнакомый формат. Подходят .ctb, .prz, .goo, файлы Anycubic, нарезанный .3mf и .gcode");
+}
+
+
+
+
+// ─── Данные ───
+const DEFAULTS = {
+  version: 1,
+  tab: "calc",
+  examples: true, // цены в справочниках ещё примерные
+  settings: {
+    currency: "₽", laborRate: 500, tariff: 7, resinLossPct: 5, washPerPlate: 60,
+    overheadPct: 10, taxPct: 0, minOrder: 0, rounding: 10,
+  },
+  materials: [
+    { id: 1, tech: "resin", name: "Смола стандартная", price: 2500, pack: 1, packUnit: "kg", density: 1.1 },
+    { id: 2, tech: "resin", name: "Смола прочная (ABS-like)", price: 3200, pack: 1, packUnit: "kg", density: 1.1 },
+    { id: 3, tech: "fdm", name: "PLA", price: 1500, pack: 1, packUnit: "kg", density: 0 },
+    { id: 4, tech: "fdm", name: "PETG", price: 1500, pack: 1, packUnit: "kg", density: 0 },
+  ],
+  printers: [
+    { id: 1, tech: "resin", name: "Фотополимерный принтер", price: 45000, lifeHours: 6000, watts: 100, wear1Price: 9000, wear1Hours: 2000, wear2Price: 1000, wear2Hours: 300 },
+    { id: 2, tech: "fdm", name: "Принтер на филаменте", price: 45000, lifeHours: 8000, watts: 150, wear1Price: 800, wear1Hours: 500, wear2Price: 2000, wear2Hours: 2000 },
+  ],
+  job: {
+    tech: "resin", name: "", mode: "manual", qty: 1, materialId: { resin: 1, fdm: 3 }, printerId: { resin: 1, fdm: 2 },
+    partAmount: 50, supportPct: 15, perPlate: 1, hours: 4, rows: [],
+    prepMin: 15, plateMin: 15, postMin: 10,
+    failPct: 10, markupPct: 50, urgency: 1, discountPct: 0, packaging: 0, delivery: 0,
+  },
+  history: [],
+};
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+function normalize(raw) {
+  const d = clone(DEFAULTS);
+  if (!raw || typeof raw !== "object") return d;
+  const list = (v, fallback) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : fallback);
+  const job = { ...d.job, ...raw.job };
+  job.rows = list(job.rows, []);
+  job.materialId = { ...d.job.materialId, ...job.materialId };
+  job.printerId = { ...d.job.printerId, ...job.printerId };
+  return {
+    ...d, ...raw, settings: { ...d.settings, ...raw.settings }, job,
+    materials: list(raw.materials, d.materials), printers: list(raw.printers, d.printers), history: list(raw.history, []),
+  };
+}
+const KEY = "printcalc";
+function load() {
+  try {
+    const s = window.__NATIVE__ ? window.__SAVED__ : localStorage.getItem(KEY);
+    return normalize(s ? JSON.parse(s) : null);
+  } catch { return normalize(null); }
+}
+let S = load();
+let saveFailed = false;
+function save() {
+  const s = JSON.stringify(S);
+  try {
+    if (window.__NATIVE__) window.ipc.postMessage(s);
+    else localStorage.setItem(KEY, s);
+  } catch {
+    if (!saveFailed) toast("Считать можно, но здесь данные не сохранятся: после закрытия цены придётся вписать заново");
+    saveFailed = true;
+  }
+}
+const nextId = (list) => list.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
+
+// ─── Мелочи ───
+const $ = (q, el = document) => el.querySelector(q);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const fmt = (v, d = 0) => (Number.isFinite(v) ? v : 0).toLocaleString("ru-RU", { maximumFractionDigits: d });
+const money = (v, d) => `${fmt(v, d ?? (Math.abs(v) < 100 && v % 1 ? 2 : 0))} ${S.settings.currency}`;
+const time = (h) => {
+  const m = Math.round(h * 60);
+  return m < 60 ? `${m} мин` : `${fmt(Math.floor(m / 60))} ч${m % 60 ? ` ${m % 60} мин` : ""}`;
+};
+const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
+const unit = (tech) => (tech === "fdm" ? "г" : "мл");
+const get = (path) => path.split(".").reduce((o, k) => o?.[k], S);
+const set = (path, v) => {
+  const ks = path.split("."), last = ks.pop();
+  ks.reduce((o, k) => o[k], S)[last] = v;
+};
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("on"), 4500);
+}
+
+// ─── Поля ───
+const show = (v) => (Number.isFinite(v) ? String(Math.round(v * 1000) / 1000).replace(".", ",") : "");
+/** Числовое поле. opt: unit — подпись справа, hint — пояснение, min — нижняя граница, int — целое */
+function num(path, label, opt = {}) {
+  const id = "f-" + path.replace(/\./g, "-");
+  return `<div class="field"><label for="${id}">${label}</label>
+    <div class="inp"><input id="${id}" data-num="${path}" data-min="${opt.min ?? 0}" ${opt.int ? "data-int" : ""} inputmode="decimal" autocomplete="off" value="${show(get(path))}">${opt.unit ? `<span>${esc(opt.unit)}</span>` : ""}</div>
+    ${opt.hint ? `<p class="hint">${opt.hint}</p>` : ""}</div>`;
+}
+/** Часы и минуты двумя полями: так никто не впишет 4,30 вместо 4 ч 30 мин */
+function hm(path, label, hint) {
+  const total = Math.round((get(path) || 0) * 60), id = "f-" + path.replace(/\./g, "-");
+  return `<div class="field">${label ? `<label for="${id}">${label}</label>` : ""}<div class="hm" data-hm="${path}">
+    <div class="inp"><input id="${id}" data-part="h" aria-label="часы" inputmode="decimal" autocomplete="off" value="${Math.floor(total / 60)}"><span>ч</span></div>
+    <div class="inp"><input data-part="m" aria-label="минуты" inputmode="decimal" autocomplete="off" value="${total % 60}"><span>мин</span></div></div>
+    ${hint ? `<p class="hint">${hint}</p>` : ""}</div>`;
+}
+function txt(path, label, ph = "") {
+  const id = "f-" + path.replace(/\./g, "-");
+  return `<div class="field"><label for="${id}">${label}</label><div class="inp"><input id="${id}" data-text="${path}" maxlength="80" autocomplete="off" placeholder="${esc(ph)}" value="${esc(get(path))}"></div></div>`;
+}
+const seg = (name, value, items) => `<div class="seg" role="group">${items.map(([v, l]) =>
+  `<button type="button" data-act="${name}" data-v="${v}" aria-pressed="${v === value}">${l}</button>`).join("")}</div>`;
+function pick(path, label, items) {
+  const id = "f-" + path.replace(/\./g, "-");
+  const cur = get(path);
+  return `<div class="field"><label for="${id}">${label}</label><div class="inp"><select id="${id}" data-pick="${path}">
+    ${items.length ? items.map((x) => `<option value="${x.id}" ${x.id === cur ? "selected" : ""}>${esc(x.name || "Без названия")}</option>`).join("") : `<option value="">Сначала добавь в справочник</option>`}</select></div></div>`;
+}
+const parse = (s) => {
+  const t = s.replace(/[\s\u00a0]/g, "").replace(",", ".");
+  return t === "" ? 0 : /^\d*\.?\d+$|^\d+\.$/.test(t) ? parseFloat(t) : NaN;
+};
+
+// ─── Расчёт ───
+const chosen = (kind) => {
+  const tech = S.job.tech, list = S[kind].filter((x) => x.tech === tech);
+  const key = kind === "materials" ? "materialId" : "printerId";
+  const found = list.find((x) => x.id === S.job[key][tech]) || list[0] || null;
+  if (found) S.job[key][tech] = found.id;
+  return found;
+};
+const result = () => calculate({ job: S.job, material: chosen("materials"), printer: chosen("printers"), settings: S.settings });
+
+function calcView() {
+  const j = S.job, fdm = j.tech === "fdm", u = unit(j.tech);
+  chosen("materials"); chosen("printers");
+  const manual = `<div class="grid">
+      ${num("job.partAmount", fdm ? "Вес одной детали" : "Объём одной детали", { unit: u })}
+      ${num("job.supportPct", "Поддержки сверху", { unit: "%", hint: "Ставь 0, если они уже в цифре слева" })}
+      ${num("job.qty", "Сколько деталей", { unit: "шт", min: 1, int: true })}
+      ${num("job.perPlate", "Влезает на стол", { unit: "шт", min: 1, int: true })}
+      ${hm("job.hours", fdm ? "Печать одной детали" : "Печать одного стола", fdm ? "" : "У смолы время стола одно, хоть 1 деталь, хоть 10")}
+    </div>`;
+  const files = `<label class="drop"><input type="file" multiple accept="${ACCEPT}" data-act="files">
+      <b>Перетащи файл или нажми</b><span>.ctb, .prz, .goo, Anycubic, нарезанный .3mf, .gcode</span></label>
+    <p class="hint">Стенки, поддержки и угол слайсер уже посчитал: из файла берутся готовые расход и время. Проверь цифры и поправь, если надо.</p>
+    ${j.rows.length ? `<div class="rows">${j.rows.map((r, i) => `<div class="row">
+        <div class="rowhead"><b title="${esc(r.name)}">${esc(r.name)}</b><button type="button" class="link" data-act="delrow" data-v="${i}">Убрать</button></div>
+        ${r.info ? `<p class="hint">${esc(r.info)}</p>` : ""}${r.warn ? `<p class="hint warn">Внимание: ${esc(r.warn)}</p>` : ""}
+        <div class="grid three">${num(`job.rows.${i}.amount`, fdm ? "Филамент" : "Смола", { unit: u })}${hm(`job.rows.${i}.hours`, "Время")}${num(`job.rows.${i}.runs`, "Печатать раз", { unit: "×", int: true })}</div>
+      </div>`).join("")}</div>` : ""}
+    <div class="grid">${num("job.qty", "Сколько изделий выйдет всего", { unit: "шт", min: 1, int: true, hint: "Со всех столов вместе. Нужно для цены за штуку" })}</div>`;
+  return `${S.examples ? `<div class="note"><p><b>Цены пока примерные.</b> Впиши свои материалы, принтер и ставку за час, иначе итог будет неправильный.</p>
+      <div><button type="button" class="btn small" data-act="tab" data-v="materials">Вписать свои</button><button type="button" class="link" data-act="noexamples">Уже вписал</button></div></div>` : ""}
+  <div class="calc"><div class="left">
+    <section><h2>Заказ</h2>
+      ${seg("tech", j.tech, [["resin", "Смола"], ["fdm", "Филамент"]])}
+      <div class="grid">${txt("job.name", "Название", "Например, фигурка 12 см")}<i class="gap"></i>
+      ${pick("job.materialId." + j.tech, "Материал", S.materials.filter((m) => m.tech === j.tech))}
+      ${pick("job.printerId." + j.tech, "Принтер", S.printers.filter((p) => p.tech === j.tech))}</div></section>
+    <section><h2>Расход и время</h2>
+      ${seg("mode", j.mode, [["manual", "Вписать вручную"], ["files", "Из файла нарезки"]])}
+      ${j.mode === "files" ? files : manual}</section>
+    <section><h2>Работа руками</h2><div class="grid three">
+      ${num("job.prepMin", "Подготовка модели", { unit: "мин", hint: "Один раз на заказ" })}
+      ${num("job.plateMin", "Запуск и снятие", { unit: "мин", hint: "На каждый стол" })}
+      ${num("job.postMin", fdm ? "Обработка" : "Мойка, засветка, зачистка", { unit: "мин", hint: "На каждую штуку" })}</div>
+      <p class="hint">Ставка ${money(S.settings.laborRate)} в час. <button type="button" class="link" data-act="tab" data-v="settings">Поменять</button></p></section>
+    <section><h2>Цена</h2><div class="grid three">
+      ${num("job.markupPct", "Наценка", { unit: "%" })}
+      ${num("job.failPct", "Запас на брак", { unit: "%" })}
+      ${num("job.urgency", "Срочность", { unit: "×", hint: "1 = обычный срок" })}
+      ${num("job.discountPct", "Скидка", { unit: "%" })}
+      ${num("job.packaging", "Упаковка", { unit: S.settings.currency })}
+      ${num("job.delivery", "Доставка", { unit: S.settings.currency, hint: "Без наценки" })}</div></section>
+  </div><aside id="res" aria-live="polite"></aside></div><div id="mini"></div>`;
+}
+
+function renderResult() {
+  const box = $("#res");
+  if (!box) return;
+  const bad = $(".bad");
+  if (bad) {
+    box.innerHTML = `<p class="cap">Итого</p><p class="total">—</p><p class="alert">Проверь выделенное поле: там должно быть число${bad.dataset.min > 0 ? " не меньше " + bad.dataset.min : ""}.</p>`;
+    $("#mini").innerHTML = "<span>Проверь выделенное поле</span>";
+    return;
+  }
+  const r = result(), j = S.job, p = r.parts, u = unit(j.tech);
+  const lines = [
+    [j.tech === "fdm" ? "Филамент" : "Смола", p.material, `${fmt(r.usedAmount)} ${u} с запасом`],
+    ["Принтер", p.machine, `${time(r.machineHours)} по ${money(r.rate.total, 1)}`],
+    ["Работа", p.labor, time(r.laborHours)],
+    ["Мойка и перчатки", p.wash, `${r.launches} ${plural(r.launches, "стол", "стола", "столов")}`],
+    ["Упаковка", p.packaging, ""],
+    ["Аренда и прочее", p.overhead, `${fmt(S.settings.overheadPct, 1)}%`],
+  ].filter((l, i) => l[1] > 0 || i < 3);
+  const whole = r.cost >= 100 ? 0 : 2; // копейки показываем только в мелких заказах
+  const alerts = [];
+  if (!chosen("materials")) alerts.push("Нет материала: добавь его во вкладке «Материалы».");
+  else if (!unitPrice(chosen("materials"))) alerts.push("У материала не указана цена или размер упаковки.");
+  if (!chosen("printers")) alerts.push("Нет принтера: добавь его во вкладке «Принтеры».");
+  if (j.mode === "files" && !j.rows.length) alerts.push("Кинь файл нарезки, пока посчитана только работа.");
+  else if (!(r.amount > 0)) alerts.push("Расход материала равен нулю.");
+  else if (!(r.hours > 0)) alerts.push("Время печати равно нулю.");
+  if (r.total > 0 && r.profit < 0) alerts.push("Работаешь в минус: цена ниже себестоимости.");
+  box.innerHTML = `<p class="cap">Итого клиенту</p><p class="total">${money(r.total)}</p>
+    ${r.qty > 1 ? `<p class="per">${money(r.unit)} за штуку, ${fmt(r.qty)} шт</p>` : ""}
+    ${r.minApplied ? `<p class="per">Поднято до минимальной суммы заказа</p>` : ""}
+    ${alerts.map((a) => `<p class="alert">${a}</p>`).join("")}
+    <dl class="cost">${lines.map(([n, v, h]) => `<div style="--w:${r.cost > 0 ? ((v / r.cost) * 100).toFixed(1) : 0}%"><dt>${n}${h ? `<small>${h}</small>` : ""}</dt><dd>${money(v, whole)}</dd></div>`).join("")}</dl>
+    <dl class="sum"><div><dt>Себестоимость</dt><dd>${money(r.cost, whole)}</dd></div>
+      ${r.delivery ? `<div><dt>Доставка</dt><dd>${money(r.delivery)}</dd></div>` : ""}
+      ${r.taxSum ? `<div><dt>Налог</dt><dd>${money(r.taxSum, whole)}</dd></div>` : ""}
+      <div class="profit"><dt>Прибыль</dt><dd>${money(r.profit, whole)}</dd></div>
+      ${r.perLaborHour != null ? `<div><dt>Выходит за час твоей работы</dt><dd>${money(r.perLaborHour, 0)}</dd></div>` : ""}</dl>
+    <div class="acts"><button type="button" class="btn" data-act="copy">Скопировать для клиента</button>
+      <button type="button" class="btn ghost" data-act="keep">Сохранить в историю</button></div>`;
+  $("#mini").innerHTML = `<span>Итого</span><b>${money(r.total)}</b>`;
+}
+
+// ─── Справочники ───
+function materialsView() {
+  const block = (tech, title) => `<section><h2>${title}</h2>${S.materials.map((m, i) => m.tech !== tech ? "" : `<div class="card">
+      <div class="grid four">${txt(`materials.${i}.name`, "Название")}${num(`materials.${i}.price`, "Цена упаковки", { unit: S.settings.currency })}
+      ${tech === "fdm" ? num(`materials.${i}.pack`, "Вес катушки", { unit: "кг" }) : `<div class="field"><label for="p${i}">В упаковке</label><div class="inp"><input id="p${i}" data-num="materials.${i}.pack" data-min="0" inputmode="decimal" autocomplete="off" value="${show(m.pack)}"><select data-packunit="${i}" aria-label="кг или литры"><option value="kg" ${m.packUnit !== "l" ? "selected" : ""}>кг</option><option value="l" ${m.packUnit === "l" ? "selected" : ""}>л</option></select></div></div>`}
+      ${tech === "resin" && m.packUnit !== "l" ? num(`materials.${i}.density`, "Плотность", { unit: "г/мл", hint: "Обычно 1,1" }) : ""}</div>
+      <div class="foot"><span data-out="m${i}"></span><button type="button" class="link" data-act="delmat" data-v="${i}">Удалить</button></div></div>`).join("") || `<p class="hint">Пока пусто.</p>`}
+      <button type="button" class="btn ghost" data-act="addmat" data-v="${tech}">Добавить ${tech === "fdm" ? "филамент" : "смолу"}</button></section>`;
+  return block("resin", "Смола") + block("fdm", "Филамент");
+}
+function printersView() {
+  return `<section><h2>Принтеры</h2><p class="hint">Из этих цифр получается цена часа печати: сколько принтер теряет в стоимости, сколько съедает экран и плёнка, сколько уходит на свет.</p>
+    ${S.printers.map((p, i) => `<div class="card">
+      <div class="grid four">${txt(`printers.${i}.name`, "Название")}
+      <div class="field"><label for="t${i}">Чем печатает</label><div class="inp"><select id="t${i}" data-ptech="${i}"><option value="resin" ${p.tech === "resin" ? "selected" : ""}>Смолой</option><option value="fdm" ${p.tech === "fdm" ? "selected" : ""}>Филаментом</option></select></div></div>
+      ${num(`printers.${i}.price`, "Цена принтера", { unit: S.settings.currency })}${num(`printers.${i}.lifeHours`, "Проживёт", { unit: "ч" })}
+      ${num(`printers.${i}.wear1Price`, p.tech === "fdm" ? "Сопло: цена" : "Экран: цена", { unit: S.settings.currency })}${num(`printers.${i}.wear1Hours`, p.tech === "fdm" ? "Сопла хватает на" : "Экрана хватает на", { unit: "ч" })}
+      ${num(`printers.${i}.wear2Price`, p.tech === "fdm" ? "Покрытие стола: цена" : "Плёнка: цена", { unit: S.settings.currency })}${num(`printers.${i}.wear2Hours`, p.tech === "fdm" ? "Покрытия хватает на" : "Плёнки хватает на", { unit: "ч" })}
+      ${num(`printers.${i}.watts`, "Потребляет", { unit: "Вт" })}</div>
+      <div class="foot"><span data-out="p${i}"></span><button type="button" class="link" data-act="delprn" data-v="${i}">Удалить</button></div></div>`).join("")}
+    <button type="button" class="btn ghost" data-act="addprn">Добавить принтер</button></section>`;
+}
+function settingsView() {
+  const c = S.settings.currency;
+  return `<section><h2>Общие</h2><div class="grid three">
+      ${num("settings.laborRate", "Ставка человека", { unit: c + "/ч", hint: "Сколько стоит час твоей работы" })}
+      ${num("settings.tariff", "Электричество", { unit: c + "/кВт·ч" })}
+      ${num("settings.overheadPct", "Аренда и прочее", { unit: "%", hint: "Сверху на все расходы" })}
+      ${num("settings.washPerPlate", "Спирт и перчатки", { unit: c, hint: "На один стол смолы" })}
+      ${num("settings.resinLossPct", "Потери смолы", { unit: "%", hint: "Остаётся на деталях и в ванне" })}
+      ${num("settings.taxPct", "Налог", { unit: "%", hint: "Процент со всей суммы. 0, если не нужен" })}
+      ${num("settings.minOrder", "Минимальный заказ", { unit: c, hint: "Дешевле не считать. 0 = без минимума" })}
+      ${num("settings.rounding", "Округлять вверх до", { unit: c, hint: "0 = до копеек" })}
+      ${txt("settings.currency", "Валюта")}</div></section>
+    <section><h2>Перенос на другой компьютер</h2>
+      <p class="hint">Настрой один раз, сохрани в файл и раздай остальным. Там будут материалы, принтеры и настройки. Историю заказов файл не содержит.</p>
+      <div class="acts wide"><button type="button" class="btn ghost" data-act="export">Сохранить настройки в файл</button>
+      <label class="btn ghost">Загрузить из файла<input type="file" accept=".json" data-act="import"></label></div></section>`;
+}
+function historyView() {
+  return `<section><h2>История</h2>${S.history.length ? `<div class="hist">${S.history.map((h, i) => `<div class="card line">
+      <div><b>${esc(h.job?.name || "Без названия")}</b><small>${new Date(h.at).toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" })}, ${fmt(h.qty)} шт, ${esc(h.material)}</small></div>
+      <div class="sumcol"><b>${fmt(h.total, 2)} ${esc(h.currency)}</b><small>прибыль ${fmt(h.profit)} ${esc(h.currency)}</small></div>
+      <div class="lineacts"><button type="button" class="btn small ghost" data-act="open" data-v="${i}">Открыть</button><button type="button" class="link" data-act="delhist" data-v="${i}">Удалить</button></div></div>`).join("")}</div>
+      <p class="hint">Здесь суммы на день сохранения. Если открыть расчёт, он пересчитается по сегодняшним ценам.</p>`
+    : `<p class="hint">Пусто. Посчитай заказ и нажми «Сохранить в историю».</p>`}</section>`;
+}
+
+const VIEWS = { calc: calcView, materials: materialsView, printers: printersView, settings: settingsView, history: historyView };
+const TABS = [["calc", "Расчёт"], ["materials", "Материалы"], ["printers", "Принтеры"], ["settings", "Настройки"], ["history", "История"]];
+
+function outputs() {
+  renderResult();
+  document.querySelectorAll("[data-out]").forEach((el) => {
+    const i = +el.dataset.out.slice(1);
+    if (el.dataset.out[0] === "m") {
+      const m = S.materials[i], p = unitPrice(m);
+      el.textContent = p ? `100 ${unit(m.tech)} стоят ${money(p * 100, 1)}` : "Укажи цену и размер упаковки";
+    } else {
+      const r = printerRate(S.printers[i], S.settings.tariff);
+      el.textContent = `Час печати ${money(r.total, 1)}: износ ${money(r.amort, 1)}, расходники ${money(r.wear, 1)}, свет ${money(r.energy, 1)}`;
+    }
+  });
+}
+function render() {
+  if (!VIEWS[S.tab]) S.tab = "calc";
+  $("nav").innerHTML = TABS.map(([v, l]) => `<button type="button" data-act="tab" data-v="${v}" ${v === S.tab ? 'aria-current="page"' : ""}>${l}</button>`).join("");
+  $("main").innerHTML = VIEWS[S.tab]();
+  outputs();
+}
+const commit = () => { save(); render(); };
+
+// ─── Файлы ───
+async function addFiles(files) {
+  const j = S.job;
+  let added = 0;
+  const errors = [];
+  for (const f of files) {
+    try {
+      const r = await readPrintFile(f);
+      if (r.tech !== j.tech) {
+        if (j.rows.length) throw new Error(`это ${r.tech === "fdm" ? "филамент" : "смола"}, а в расчёте уже ${j.tech === "fdm" ? "филамент" : "смола"}. Посчитай отдельно`);
+        j.tech = r.tech;
+      }
+      const info = [r.machine, r.layers ? `${fmt(r.layers)} ${plural(r.layers, "слой", "слоя", "слоёв")} по ${fmt(r.layerHeight, 3)} мм` : ""].filter(Boolean).join(", ");
+      r.plates.forEach((p, i) => j.rows.push({
+        name: r.plates.length > 1 ? `${f.name}, стол ${p.index || i + 1}` : f.name, info,
+        amount: Math.round(p.amount * 100) / 100, hours: p.hours, runs: 1, warn: r.warnings.join("; "),
+      }));
+      added++;
+    } catch (e) { errors.push(`${f.name}: ${e.message}`); }
+  }
+  if (added) { j.mode = "files"; S.tab = "calc"; }
+  commit();
+  if (errors.length) toast(errors.join("\n"));
+}
+addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("drag"); });
+addEventListener("dragleave", (e) => { if (!e.relatedTarget) document.body.classList.remove("drag"); });
+addEventListener("drop", (e) => {
+  e.preventDefault(); document.body.classList.remove("drag");
+  if (e.dataTransfer.files.length) addFiles([...e.dataTransfer.files]);
+});
+
+// ─── События ───
+document.addEventListener("input", (e) => {
+  const el = e.target, d = el.dataset;
+  if (d.num) {
+    let v = parse(el.value);
+    if (d.int !== undefined && v % 1) v = NaN;
+    const ok = Number.isFinite(v) && v >= +d.min;
+    el.classList.toggle("bad", !ok); el.setAttribute("aria-invalid", String(!ok));
+    if (ok) set(d.num, v);
+    if (S.examples && /^(materials|printers)\./.test(d.num)) S.examples = false;
+  } else if (d.part) {
+    const w = el.closest("[data-hm]"), [h, m] = [...w.querySelectorAll("input")].map((x) => {
+      const v = parse(x.value); x.classList.toggle("bad", !Number.isFinite(v)); return v;
+    });
+    if (Number.isFinite(h + m)) set(w.dataset.hm, h + m / 60);
+  } else if (d.text) set(d.text, el.value);
+  else return;
+  save(); outputs();
+});
+document.addEventListener("change", (e) => {
+  const el = e.target, d = el.dataset;
+  if (d.pick) { set(d.pick, +el.value); commit(); }
+  else if (d.packunit) { S.materials[d.packunit].packUnit = el.value; commit(); }
+  else if (d.ptech) { S.printers[d.ptech].tech = el.value; commit(); }
+  else if (d.act === "files") { addFiles([...el.files]); el.value = ""; }
+  else if (d.act === "import") { importSettings(el.files[0]); el.value = ""; }
+});
+
+const ACTIONS = {
+  tab: (v) => { S.tab = v; commit(); scrollTo(0, 0); },
+  tech: (v) => {
+    if (v === S.job.tech) return;
+    if (S.job.rows.length && !confirm("Файлы в расчёте от другой печати. Убрать их и переключить?")) return;
+    S.job.rows = []; S.job.tech = v; commit();
+  },
+  mode: (v) => { S.job.mode = v; commit(); },
+  noexamples: () => { S.examples = false; commit(); },
+  delrow: (i) => { S.job.rows.splice(i, 1); commit(); },
+  addmat: (tech) => { S.materials.push({ id: nextId(S.materials), tech, name: "", price: 0, pack: 1, packUnit: "kg", density: tech === "resin" ? 1.1 : 0 }); commit(); },
+  delmat: (i) => { if (confirm(`Удалить материал «${S.materials[i].name || "Без названия"}»?`)) { S.materials.splice(i, 1); commit(); } },
+  addprn: () => { S.printers.push({ id: nextId(S.printers), tech: S.job.tech, name: "", price: 0, lifeHours: 6000, watts: 100, wear1Price: 0, wear1Hours: 2000, wear2Price: 0, wear2Hours: 300 }); commit(); },
+  delprn: (i) => { if (confirm(`Удалить принтер «${S.printers[i].name || "Без названия"}»?`)) { S.printers.splice(i, 1); commit(); } },
+  keep: () => {
+    const r = result();
+    S.history.unshift({ at: Date.now(), job: clone(S.job), total: r.total, profit: r.profit, qty: r.qty, material: chosen("materials")?.name || "", currency: S.settings.currency });
+    save(); toast("Сохранено в историю");
+  },
+  open: (i) => { S.job = normalize({ job: clone(S.history[i].job) }).job; S.tab = "calc"; commit(); },
+  delhist: (i) => { if (confirm("Удалить расчёт из истории?")) { S.history.splice(i, 1); commit(); } },
+  copy: async () => {
+    const r = result();
+    const t = [`3D-печать${S.job.name ? ": " + S.job.name : ""}`, `Материал: ${chosen("materials")?.name || "не указан"}`, `Количество: ${fmt(r.qty)} шт`,
+      ...(r.qty > 1 ? [`Цена за штуку: ${money(r.unit)}`] : []), ...(r.delivery ? ["Доставка включена"] : []), `Итого: ${money(r.total)}`].join("\n");
+    try { await navigator.clipboard.writeText(t); }
+    catch {
+      const a = document.createElement("textarea");
+      a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove();
+    }
+    toast("Скопировано, вставь клиенту в чат");
+  },
+  export: () => {
+    const { settings, materials, printers } = S;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "PrintCalc", settings, materials, printers }, null, 2)], { type: "application/json" }));
+    a.download = "PrintCalc-настройки.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    toast("Файл сохранён в «Загрузки»");
+  },
+};
+async function importSettings(file) {
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (d.app !== "PrintCalc") throw 0;
+    if (!confirm("Заменить свои материалы, принтеры и настройки на те, что в файле?")) return;
+    const { settings, materials, printers } = normalize(d);
+    Object.assign(S, { settings, materials, printers, examples: false });
+    commit(); toast("Настройки загружены");
+  } catch { toast("Это не файл настроек калькулятора"); }
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-act]");
+  if (b) ACTIONS[b.dataset.act]?.(b.dataset.v);
+});
+
+render();
+</script></body></html>
