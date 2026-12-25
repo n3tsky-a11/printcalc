@@ -31,7 +31,7 @@ h2{font-size:17px;margin:0 0 12px;font-weight:650;letter-spacing:-.018em}
 .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0}
 h2+.grid{margin-top:0}.gap{display:block}
 .field{min-width:0;display:flex;flex-direction:column}
-.field label{display:block;margin-bottom:5px;color:var(--dim);font-size:13px;font-weight:500}
+.field label,.lab{display:block;margin-bottom:5px;color:var(--dim);font-size:13px;font-weight:500}
 .inp{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:7px;min-width:0}
 .inp:focus-within{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--accbg) 35%,transparent)}
 .inp input,.inp select{flex:1;min-width:0;width:100%;border:0;background:none;height:37px;padding:0 10px;outline:0;border-radius:7px;font-variant-numeric:tabular-nums}
@@ -81,7 +81,7 @@ aside .btn.ghost{border-color:var(--vatline)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:900px){.calc{grid-template-columns:minmax(0,1fr)}aside{position:static}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding-bottom:84px}
 #mini{display:flex;justify-content:space-between;align-items:baseline;position:fixed;inset:auto 0 0;background:var(--vat);color:var(--vatink);padding:12px 24px;z-index:4}#mini b{font-size:22px;font-weight:700;letter-spacing:-.03em;color:var(--resin)}#toast{bottom:70px}}
-@media(max-width:560px){.inp input,.inp select{font-size:16px;height:42px}header,main{padding-left:14px;padding-right:14px}section{padding:16px 14px}.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.gap{display:none}.line{grid-template-columns:minmax(0,1fr) auto}.lineacts{grid-column:1/-1}nav{width:100%;justify-content:space-between;gap:0}nav button{padding:8px 3px;font-size:12.5px}}
+@media(max-width:560px){.inp input,.inp select{font-size:16px;height:42px}header,main{padding-left:14px;padding-right:14px}section{padding:16px 14px}.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.gap{display:none}.line{grid-template-columns:minmax(0,1fr) auto}.lineacts{grid-column:1/-1}.seg button{padding:6px 10px}nav{width:100%;justify-content:space-between;gap:0}nav button{padding:8px 3px;font-size:12.5px}}
 @media(max-width:400px){.grid,.grid.three,.grid.four{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header><h1><svg viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" fill="#1c2428"/><g fill="var(--resin)"><path d="M128 41 146 77a38 38 0 1 1-36 0z"/><path opacity=".75" d="M77 169h102v15H77zM63 193h130v16H63zM49 217h158v16H49z"/></g></svg>Калькулятор 3D-печати</h1><nav></nav></header>
@@ -142,6 +142,33 @@ function jobTotals(job, tech) {
   return { qty, amount, hours, launches };
 }
 
+/** Во сколько раз форма меняет время: простая, обычная, много мелочи */
+const SHAPES = { 1: 0.7, 2: 1, 3: 1.5 };
+
+/**
+ * Бутафоры. Шлифуют и красят поверхность, а не объём, поэтому сначала прикидываем её по расходу:
+ * полая деталь — это оболочка, площадь = объём / толщина стенки; цельная — как у куба, 6 × объём^(2/3).
+ * Время = разовая подготовка на заказ + штуки × (постоянные минуты + площадь × норма × форма).
+ */
+function finishing(job, tech, material, t, s) {
+  const sand = job.sand === "yes", paint = job.paint === "one" || job.paint === "art";
+  // В файле расход уже с поддержками, вручную они вписаны отдельно и сюда не идут
+  const amount = job.mode === "files" ? t.amount / t.qty : n0(job.partAmount);
+  const volume = tech === "fdm" ? amount / (n0(material?.density) > 0 ? material.density : 1.24) : amount; // см³
+  const solid = 6 * Math.cbrt(volume) ** 2;
+  const wall = n0(job.wallMm) / 10;
+  const area = job.hollow && wall > 0 ? Math.max(solid, volume / wall) : solid; // см²
+  if (!sand && !paint) return { on: false, area, partMin: 0, hours: 0, supplies: 0 };
+  const per100 = (sand ? n0(s.sandMin) : 0) + (paint ? n0(job.paint === "art" ? s.artMin : s.paintMin) : 0);
+  const partMin = job.finishMode === "own" ? n0(job.finishOwn) * 60
+    : n0(s.finishPartMin) + (area / 100) * per100 * (SHAPES[job.shape] ?? 1);
+  return {
+    on: true, area, partMin,
+    hours: (n0(s.finishSetupMin) + t.qty * partMin) / 60,
+    supplies: t.qty * (area / 100) * ((sand ? n0(s.sandCost) : 0) + (paint ? n0(s.paintCost) : 0)),
+  };
+}
+
 const roundUp = (v, step) => {
   if (!(step > 0)) return Math.round(v * 100) / 100;
   return Math.ceil(v / step - 1e-9) * step;
@@ -158,14 +185,18 @@ function calculate({ job, material, printer, settings: s }) {
   const rate = printerRate(printer, s.tariff);
   const laborHours = (n0(job.prepMin) + t.launches * n0(job.plateMin) + t.qty * n0(job.postMin)) / 60;
 
+  const finish = finishing(job, tech, material, t, s);
+
   const parts = {
     material: usedAmount * unitPrice(material),
     machine: machineHours * rate.total,
     labor: laborHours * n0(s.laborRate),
     wash: tech === "resin" ? t.launches * n0(s.washPerPlate) : 0,
     packaging: n0(job.packaging),
+    finish: finish.hours * n0(s.finishRate),
+    supplies: finish.supplies,
   };
-  const direct = parts.material + parts.machine + parts.labor + parts.wash + parts.packaging;
+  const direct = parts.material + parts.machine + parts.labor + parts.wash + parts.packaging + parts.finish + parts.supplies;
   parts.overhead = (direct * n0(s.overheadPct)) / 100;
   const cost = direct + parts.overhead;
 
@@ -183,11 +214,12 @@ function calculate({ job, material, printer, settings: s }) {
 
   const taxSum = total * tax;
   const profit = total - taxSum - delivery - cost;
+  const people = laborHours + finish.hours;
   return {
-    ...t, usedAmount, machineHours, laborHours, rate, parts, cost, delivery, taxSum, total, profit, minApplied,
+    ...t, usedAmount, machineHours, laborHours, finish, rate, parts, cost, delivery, taxSum, total, profit, minApplied,
     unit: total / t.qty,
     margin: total > 0 ? profit / total : 0,
-    perLaborHour: laborHours > 0 ? (profit + parts.labor) / laborHours : null,
+    perLaborHour: people > 0 ? (profit + parts.labor + parts.finish) / people : null,
   };
 }
 
@@ -442,6 +474,8 @@ const DEFAULTS = {
   settings: {
     currency: "₽", laborRate: 500, tariff: 7, resinLossPct: 5, washPerPlate: 60,
     overheadPct: 10, taxPct: 0, minOrder: 0, rounding: 10,
+    // бутафоры: минуты и расходники на 100 см² поверхности
+    finishRate: 500, finishSetupMin: 20, finishPartMin: 5, sandMin: 10, paintMin: 5, artMin: 40, sandCost: 10, paintCost: 40,
   },
   materials: [
     { id: 1, tech: "resin", name: "Смола стандартная", price: 2500, pack: 1, packUnit: "kg", density: 1.1 },
@@ -457,6 +491,7 @@ const DEFAULTS = {
     tech: "resin", name: "", mode: "manual", qty: 1, materialId: { resin: 1, fdm: 3 }, printerId: { resin: 1, fdm: 2 },
     partAmount: 50, supportPct: 15, perPlate: 1, hours: 4, rows: [],
     prepMin: 15, plateMin: 15, postMin: 10,
+    sand: "no", paint: "no", hollow: 1, wallMm: 2.5, shape: 2, finishMode: "auto", finishOwn: 0.5,
     failPct: 10, markupPct: 50, urgency: 1, discountPct: 0, packaging: 0, delivery: 0,
   },
   history: [],
@@ -541,6 +576,7 @@ function txt(path, label, ph = "") {
   const id = "f-" + path.replace(/\./g, "-");
   return `<div class="field"><label for="${id}">${label}</label><div class="inp"><input id="${id}" data-text="${path}" maxlength="80" autocomplete="off" placeholder="${esc(ph)}" value="${esc(get(path))}"></div></div>`;
 }
+const segField = (name, label, value, items) => `<div class="field"><span class="lab">${label}</span><div>${seg(name, value, items)}</div></div>`;
 const seg = (name, value, items) => `<div class="seg" role="group">${items.map(([v, l]) =>
   `<button type="button" data-act="${name}" data-v="${v}" aria-pressed="${v === value}">${l}</button>`).join("")}</div>`;
 function pick(path, label, items) {
@@ -599,6 +635,7 @@ function calcView() {
       ${num("job.plateMin", "Запуск и снятие", { unit: "мин", hint: "На каждый стол" })}
       ${num("job.postMin", fdm ? "Обработка" : "Мойка, засветка, зачистка", { unit: "мин", hint: "На каждую штуку" })}</div>
       <p class="hint">Ставка ${money(S.settings.laborRate)} в час. <button type="button" class="link" data-act="tab" data-v="settings">Поменять</button></p></section>
+    ${finishView(j, fdm)}
     <section><h2>Цена</h2><div class="grid three">
       ${num("job.markupPct", "Наценка", { unit: "%" })}
       ${num("job.failPct", "Запас на брак", { unit: "%" })}
@@ -607,6 +644,20 @@ function calcView() {
       ${num("job.packaging", "Упаковка", { unit: S.settings.currency })}
       ${num("job.delivery", "Доставка", { unit: S.settings.currency, hint: "Без наценки" })}</div></section>
   </div><aside id="res" aria-live="polite"></aside></div><div id="mini"></div>`;
+}
+
+function finishView(j, fdm) {
+  const on = j.sand !== "no" || j.paint !== "no", own = j.finishMode === "own";
+  return `<section><h2>Шлифовка и покраска</h2><div class="grid">
+      ${segField("sand", "Шлифовка", j.sand, [["no", "Нет"], ["yes", "Да"]])}
+      ${segField("paint", "Покраска", j.paint, [["no", "Нет"], ["one", "Один цвет"], ["art", "Роспись"]])}</div>
+    ${!on ? "" : `<div class="grid">
+      ${segField("finishMode", "Время бутафора", j.finishMode, [["auto", "Посчитать"], ["own", "Вписать своё"]])}
+      ${own ? hm("job.finishOwn", "На одну деталь") : pick("job.shape", "Форма", [{ id: 1, name: "Простая, гладкая" }, { id: 2, name: "Обычная" }, { id: 3, name: "Много мелочи" }])}
+      ${pick("job.hollow", "Деталь", [{ id: 1, name: "Полая" }, { id: 0, name: "Цельная" }])}
+      ${j.hollow ? num("job.wallMm", "Толщина стенки", { unit: "мм", hint: fdm ? "Вместе с заполнением" : "" }) : ""}</div>
+    <p class="hint" data-out="f0"></p>
+    <p class="hint">Сушка не считается: руки в это время свободны. <button type="button" class="link" data-act="tab" data-v="settings">Ставка и нормы</button></p>`}</section>`;
 }
 
 function renderResult() {
@@ -623,6 +674,8 @@ function renderResult() {
     [j.tech === "fdm" ? "Филамент" : "Смола", p.material, `${fmt(r.usedAmount)} ${u} с запасом`],
     ["Принтер", p.machine, `${time(r.machineHours)} по ${money(r.rate.total, 1)}`],
     ["Работа", p.labor, time(r.laborHours)],
+    ["Бутафоры", p.finish, `${time(r.finish.hours)} на ${fmt(r.qty)} шт`],
+    [j.paint === "no" ? "Шкурка" : j.sand === "no" ? "Краска" : "Шкурка и краска", p.supplies, ""],
     ["Мойка и перчатки", p.wash, `${r.launches} ${plural(r.launches, "стол", "стола", "столов")}`],
     ["Упаковка", p.packaging, ""],
     ["Аренда и прочее", p.overhead, `${fmt(S.settings.overheadPct, 1)}%`],
@@ -645,7 +698,7 @@ function renderResult() {
       ${r.delivery ? `<div><dt>Доставка</dt><dd>${money(r.delivery)}</dd></div>` : ""}
       ${r.taxSum ? `<div><dt>Налог</dt><dd>${money(r.taxSum, whole)}</dd></div>` : ""}
       <div class="profit"><dt>Прибыль</dt><dd>${money(r.profit, whole)}</dd></div>
-      ${r.perLaborHour != null ? `<div><dt>Выходит за час твоей работы</dt><dd>${money(r.perLaborHour, 0)}</dd></div>` : ""}</dl>
+      ${r.perLaborHour != null ? `<div><dt>${r.finish.on ? "Выходит за час работы, вместе с бутафором" : "Выходит за час твоей работы"}</dt><dd>${money(r.perLaborHour, 0)}</dd></div>` : ""}</dl>
     <div class="acts"><button type="button" class="btn" data-act="copy">Скопировать для клиента</button>
       <button type="button" class="btn ghost" data-act="keep">Сохранить в историю</button></div>`;
   $("#mini").innerHTML = `<span>Итого</span><b>${money(r.total)}</b>`;
@@ -685,6 +738,17 @@ function settingsView() {
       ${num("settings.minOrder", "Минимальный заказ", { unit: c, hint: "Дешевле не считать. 0 = без минимума" })}
       ${num("settings.rounding", "Округлять вверх до", { unit: c, hint: "0 = до копеек" })}
       ${txt("settings.currency", "Валюта")}</div></section>
+    <section><h2>Бутафоры</h2>
+      <p class="hint">Время считается от поверхности детали. Цифры примерные: засеки одну работу и подгони под себя.</p>
+      <div class="grid three">
+      ${num("settings.finishRate", "Ставка бутафора", { unit: c + "/ч" })}
+      ${num("settings.finishSetupMin", "Подготовка", { unit: "мин", hint: "Один раз на заказ: развести краску, помыть аэрограф" })}
+      ${num("settings.finishPartMin", "На каждую деталь", { unit: "мин", hint: "Взять, закрепить, осмотреть" })}
+      ${num("settings.sandMin", "Шлифовка 100 см²", { unit: "мин" })}
+      ${num("settings.paintMin", "Один цвет 100 см²", { unit: "мин", hint: "Грунт, краска, лак" })}
+      ${num("settings.artMin", "Роспись 100 см²", { unit: "мин" })}
+      ${num("settings.sandCost", "Шкурка на 100 см²", { unit: c })}
+      ${num("settings.paintCost", "Краска на 100 см²", { unit: c, hint: "Вместе с грунтом и лаком" })}</div></section>
     <section><h2>Перенос на другой компьютер</h2>
       <p class="hint">Настрой один раз, сохрани в файл и раздай остальным. Там будут материалы, принтеры и настройки. Историю заказов файл не содержит.</p>
       <div class="acts wide"><button type="button" class="btn ghost" data-act="export">Сохранить настройки в файл</button>
@@ -706,6 +770,12 @@ function outputs() {
   renderResult();
   document.querySelectorAll("[data-out]").forEach((el) => {
     const i = +el.dataset.out.slice(1);
+    if (el.dataset.out[0] === "f") {
+      const r = result(), f = r.finish;
+      el.textContent = `Одна деталь: поверхность около ${fmt(f.area)} см², работы ${time(f.partMin / 60)}. Весь заказ: ${time(f.hours)}.`
+        + (S.job.mode === "files" ? " В расходе из файла есть и поддержки, поэтому время с небольшим запасом." : "");
+      return;
+    }
     if (el.dataset.out[0] === "m") {
       const m = S.materials[i], p = unitPrice(m);
       el.textContent = p ? `100 ${unit(m.tech)} стоят ${money(p * 100, 1)}` : "Укажи цену и размер упаковки";
@@ -790,6 +860,9 @@ const ACTIONS = {
     S.job.rows = []; S.job.tech = v; commit();
   },
   mode: (v) => { S.job.mode = v; commit(); },
+  sand: (v) => { S.job.sand = v; commit(); },
+  paint: (v) => { S.job.paint = v; commit(); },
+  finishMode: (v) => { S.job.finishMode = v; commit(); },
   noexamples: () => { S.examples = false; commit(); },
   delrow: (i) => { S.job.rows.splice(i, 1); commit(); },
   addmat: (tech) => { S.materials.push({ id: nextId(S.materials), tech, name: "", price: 0, pack: 1, packUnit: "kg", density: tech === "resin" ? 1.1 : 0 }); commit(); },
@@ -806,7 +879,7 @@ const ACTIONS = {
   copy: async () => {
     const r = result();
     const t = [`3D-печать${S.job.name ? ": " + S.job.name : ""}`, `Материал: ${chosen("materials")?.name || "не указан"}`, `Количество: ${fmt(r.qty)} шт`,
-      ...(r.qty > 1 ? [`Цена за штуку: ${money(r.unit)}`] : []), ...(r.delivery ? ["Доставка включена"] : []), `Итого: ${money(r.total)}`].join("\n");
+      ...(r.qty > 1 ? [`Цена за штуку: ${money(r.unit)}`] : []), ...(r.finish.on ? [[S.job.sand === "yes" && "шлифовка", S.job.paint === "one" && "покраска", S.job.paint === "art" && "роспись"].filter(Boolean).join(", ").replace(/^./, (x) => x.toUpperCase()) + ": в цене"] : []), ...(r.delivery ? ["Доставка включена"] : []), `Итого: ${money(r.total)}`].join("\n");
     try { await navigator.clipboard.writeText(t); }
     catch {
       const a = document.createElement("textarea");
