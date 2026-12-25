@@ -98,16 +98,16 @@ aside .btn.ghost{border-color:var(--vatline)}
 
 const n0 = (v) => (Number.isFinite(v) ? v : 0);
 
-/** Цена 1 мл смолы или 1 г филамента */
+/** Цена 1 см³ смолы или 1 г филамента */
 function unitPrice(m) {
   if (!m) return 0;
   const price = n0(m.price);
   const pack = n0(m.pack);
   if (price <= 0 || pack <= 0) return 0;
   if (m.tech === "fdm") return price / (pack * 1000); // пачка в кг → граммы
-  if (m.packUnit === "l") return price / (pack * 1000); // литры → мл
-  const density = n0(m.density) > 0 ? m.density : 1.1; // г/мл
-  return price / ((pack * 1000) / density); // кг → мл
+  if (m.packUnit === "l") return price / (pack * 1000); // литры → см³
+  const density = n0(m.density) > 0 ? m.density : 1.1; // г/см³
+  return price / ((pack * 1000) / density); // кг → см³
 }
 
 /** Стоимость часа принтера без человека: износ + расходники + электричество */
@@ -145,7 +145,7 @@ function jobTotals(job, tech) {
 
 /**
  * Постобработка: шлифовка и покраска, каждая сама по себе.
- * Минуты на деталь = норма на 100 мл (у филамента на 100 г) × расход детали / 100, либо вписанные руками. Дальше × штуки.
+ * Минуты на деталь = норма на 100 см³ (у филамента на 100 г) × расход детали / 100, либо вписанные руками. Дальше × штуки.
  */
 function finishing(job, t, s) {
   // Вручную поддержки вписаны отдельно и сюда не идут, в файле они уже внутри расхода
@@ -465,7 +465,7 @@ const DEFAULTS = {
   settings: {
     currency: "₽", laborRate: 500, tariff: 7, resinLossPct: 5, washPerPlate: 60,
     overheadPct: 10, taxPct: 0, minOrder: 0, rounding: 10,
-    // бутафоры: минуты и цена краски на деталь в 100 мл (100 г)
+    // бутафоры: минуты и цена краски на деталь в 100 см³ (100 г)
     finishRate: 500, sandPer100: 15, paintPer100: 40, paintSupplies: 50,
   },
   materials: [
@@ -534,7 +534,7 @@ const time = (h) => {
   return m < 60 ? `${m} мин` : `${fmt(Math.floor(m / 60))} ч${m % 60 ? ` ${m % 60} мин` : ""}`;
 };
 const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c);
-const unit = (tech) => (tech === "fdm" ? "г" : "мл");
+const unit = (tech) => (tech === "fdm" ? "г" : "см³");
 const get = (path) => path.split(".").reduce((o, k) => o?.[k], S);
 const set = (path, v) => {
   const ks = path.split("."), last = ks.pop();
@@ -640,8 +640,8 @@ function calcView() {
 function finishView(j, u) {
   const block = (k, title) => `<div class="card"><div class="rowhead"><b>${title}</b>${seg(k, j[k], [["no", "Нет"], ["yes", "Да"]])}</div>
       ${j[k] === "no" ? "" : `<div class="grid">
-        ${num(`settings.${k}Per100`, `В среднем на 100 ${u}`, { unit: "мин", hint: "Общая норма для всех заказов" })}
-        <div class="field"><label for="f-job-${k}Own">На эту деталь</label><div class="inp"><input id="f-job-${k}Own" data-num="job.${k}Own" data-auto="${k}" data-min="0" inputmode="decimal" autocomplete="off" value="${show(j[k + "Own"])}"><span>мин</span></div>
+        ${num(`settings.${k}Per100`, `Обычная деталь, 100 ${u}`, { unit: "мин", hint: "Твоя норма. Ставишь один раз, для всех заказов" })}
+        <div class="field"><label for="f-job-${k}Own" data-lab="${k}"></label><div class="inp"><input id="f-job-${k}Own" data-num="job.${k}Own" data-auto="${k}" data-min="0" inputmode="decimal" autocomplete="off" value="${show(j[k + "Own"])}"><span>мин</span></div>
         <p class="hint"><span data-own="${k}"></span> <button type="button" class="link" data-act="auto" data-v="${k}" hidden>Вернуть расчёт</button></p></div></div>
       <p class="hint" data-sum="${k}"></p>`}</div>`;
   return `<section><h2>Постобработка</h2>
@@ -650,6 +650,13 @@ function finishView(j, u) {
     ${j.mode === "files" ? `<p class="hint">В расходе из файла есть и поддержки, поэтому время чуть с запасом.</p>` : ""}
     <p class="hint">Ставка бутафора ${money(S.settings.finishRate)} в час. <button type="button" class="link" data-act="tab" data-v="settings">Поменять</button></p>`}</section>`;
 }
+/** Насколько деталь больше или меньше обычной, в 100 см³ (100 г) */
+function sizeWords(amount) {
+  if (!(amount > 0)) return "Сначала впиши объём детали выше";
+  const bigger = amount >= 100, x = Math.round((bigger ? amount / 100 : 100 / amount) * 10) / 10;
+  if (x === 1) return "Считается само: размер как у обычной";
+  return `Считается само: в ${fmt(x, 1)} ${x % 1 ? "раза" : plural(x, "раз", "раза", "раз")} ${bigger ? "больше" : "меньше"} обычной`;
+}
 /** Обновляет поля постобработки, не трогая то, что человек сейчас печатает */
 function finishOutputs() {
   if (!$("[data-auto]")) return;
@@ -657,7 +664,8 @@ function finishOutputs() {
   document.querySelectorAll("[data-auto]").forEach((el) => {
     const k = el.dataset.auto, w = r.finish[k], own = Number.isFinite(S.job[k + "Own"]);
     if (!own && el !== document.activeElement && !el.classList.contains("bad")) el.value = show(Math.round(w.auto * 10) / 10);
-    $(`[data-own=${k}]`).textContent = own ? `Вписано вручную, по расчёту ${fmt(w.auto, 1)} мин.` : `По расчёту: ${fmt(r.finish.amount, 1)} ${u}. Можно вписать своё`;
+    $(`[data-own=${k}]`).textContent = own ? `Вписано вручную, по норме ${fmt(w.auto, 1)} мин.` : sizeWords(r.finish.amount);
+    $(`[data-lab=${k}]`).textContent = `Деталь этого заказа, ${fmt(r.finish.amount, 1)} ${u}`;
     $(`[data-act=auto][data-v=${k}]`).hidden = !own;
     $(`[data-sum=${k}]`).textContent = `Весь заказ: ${fmt(r.qty)} шт × ${fmt(w.partMin, 1)} мин = ${time(w.hours)}`;
   });
@@ -713,7 +721,7 @@ function materialsView() {
   const block = (tech, title) => `<section><h2>${title}</h2>${S.materials.map((m, i) => m.tech !== tech ? "" : `<div class="card">
       <div class="grid four">${txt(`materials.${i}.name`, "Название")}${num(`materials.${i}.price`, "Цена упаковки", { unit: S.settings.currency })}
       ${tech === "fdm" ? num(`materials.${i}.pack`, "Вес катушки", { unit: "кг" }) : `<div class="field"><label for="p${i}">В упаковке</label><div class="inp"><input id="p${i}" data-num="materials.${i}.pack" data-min="0" inputmode="decimal" autocomplete="off" value="${show(m.pack)}"><select data-packunit="${i}" aria-label="кг или литры"><option value="kg" ${m.packUnit !== "l" ? "selected" : ""}>кг</option><option value="l" ${m.packUnit === "l" ? "selected" : ""}>л</option></select></div></div>`}
-      ${tech === "resin" && m.packUnit !== "l" ? num(`materials.${i}.density`, "Плотность", { unit: "г/мл", hint: "Обычно 1,1" }) : ""}</div>
+      ${tech === "resin" && m.packUnit !== "l" ? num(`materials.${i}.density`, "Плотность", { unit: "г/см³", hint: "Обычно 1,1" }) : ""}</div>
       <div class="foot"><span data-out="m${i}"></span><button type="button" class="link" data-act="delmat" data-v="${i}">Удалить</button></div></div>`).join("") || `<p class="hint">Пока пусто.</p>`}
       <button type="button" class="btn ghost" data-act="addmat" data-v="${tech}">Добавить ${tech === "fdm" ? "филамент" : "смолу"}</button></section>`;
   return block("resin", "Смола") + block("fdm", "Филамент");
@@ -743,12 +751,12 @@ function settingsView() {
       ${num("settings.rounding", "Округлять вверх до", { unit: c, hint: "0 = до копеек" })}
       ${txt("settings.currency", "Валюта")}</div></section>
     <section><h2>Бутафоры</h2>
-      <p class="hint">Время на одну среднюю деталь. Деталь вдвое больше займёт вдвое больше времени. Цифры примерные, поставь свои.</p>
+      <p class="hint">Сколько минут уходит на обычную деталь в 100 см³. Для деталей другого размера время пересчитается само: в 5 раз больше деталь, в 5 раз больше минут. Цифры примерные, поставь свои.</p>
       <div class="grid four">
       ${num("settings.finishRate", "Ставка бутафора", { unit: c + "/ч" })}
-      ${num("settings.sandPer100", "Шлифовка", { unit: "мин", hint: "На 100 мл или 100 г" })}
-      ${num("settings.paintPer100", "Покраска", { unit: "мин", hint: "На 100 мл или 100 г" })}
-      ${num("settings.paintSupplies", "Краска, грунт, лак", { unit: c, hint: "На 100 мл или 100 г" })}</div></section>
+      ${num("settings.sandPer100", "Шлифовка", { unit: "мин", hint: "На 100 см³ или 100 г" })}
+      ${num("settings.paintPer100", "Покраска", { unit: "мин", hint: "На 100 см³ или 100 г" })}
+      ${num("settings.paintSupplies", "Краска, грунт, лак", { unit: c, hint: "На 100 см³ или 100 г" })}</div></section>
     <section><h2>Перенос на другой компьютер</h2>
       <p class="hint">Настрой один раз, сохрани в файл и раздай остальным. Там будут материалы, принтеры и настройки. Историю заказов файл не содержит.</p>
       <div class="acts wide"><button type="button" class="btn ghost" data-act="export">Сохранить настройки в файл</button>
